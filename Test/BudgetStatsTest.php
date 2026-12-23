@@ -5,6 +5,8 @@ namespace Budgetcontrol\Budget\Test;
 
 use Budgetcontrol\Budget\Domain\Entity\BudgetStats;
 use Budgetcontrol\Budget\Domain\Model\Budget;
+use Budgetcontrol\Library\Model\Budget as LibraryBudget;
+use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -20,6 +22,12 @@ use PHPUnit\Framework\TestCase;
  */
 final class BudgetStatsTest extends TestCase
 {
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
     private function budgetWithAmount(float|string $amount): Budget
     {
         $budget = new Budget();
@@ -58,5 +66,98 @@ final class BudgetStatsTest extends TestCase
         $this->assertSame('0%', $stats->getTotalSpentPercentage());
         $this->assertSame('100%', $stats->getTotalRemainingPercentage());
         $this->assertFalse($stats->isExeeded());
+    }
+
+    private function libraryBudget(string $period, ?string $periodStart = null, ?string $periodEnd = null): LibraryBudget
+    {
+        $configuration = [
+            'tags' => [],
+            'types' => [],
+            'period' => $period,
+            'accounts' => [],
+            'categories' => [],
+            'period_end' => $periodEnd,
+            'period_start' => $periodStart,
+        ];
+
+        $budget = new LibraryBudget();
+        // Bypass the setter mutator, which expects a BudgetConfiguration object.
+        $budget->setRawAttributes([
+            'amount' => '100',
+            'configuration' => json_encode($configuration),
+        ]);
+
+        return $budget;
+    }
+
+    public function testOneShotBudgetInThePastIsExpired(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-06-15 12:00:00'));
+
+        $budget = $this->libraryBudget(
+            'one-shot',
+            '2026-01-01 00:00:00',
+            '2026-03-31 23:59:59',
+        );
+
+        $stats = new BudgetStats(-10.0, $budget);
+
+        $this->assertTrue($stats->isExpired());
+    }
+
+    public function testOneShotBudgetInTheFutureIsNotExpired(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-06-15 12:00:00'));
+
+        $budget = $this->libraryBudget(
+            'one-shot',
+            '2026-01-01 00:00:00',
+            '2026-12-31 23:59:59',
+        );
+
+        $stats = new BudgetStats(-10.0, $budget);
+
+        $this->assertFalse($stats->isExpired());
+    }
+
+    public function testRecursivelyBudgetInThePastIsExpired(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-06-15 12:00:00'));
+
+        $budget = $this->libraryBudget(
+            'recursively',
+            '2026-01-01 00:00:00',
+            '2026-05-31 23:59:59',
+        );
+
+        $stats = new BudgetStats(-10.0, $budget);
+
+        $this->assertTrue($stats->isExpired());
+    }
+
+    public function testRecursivelyBudgetInTheFutureIsNotExpired(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-06-15 12:00:00'));
+
+        $budget = $this->libraryBudget(
+            'recursively',
+            '2026-01-01 00:00:00',
+            '2026-08-31 23:59:59',
+        );
+
+        $stats = new BudgetStats(-10.0, $budget);
+
+        $this->assertFalse($stats->isExpired());
+    }
+
+    public function testMonthlyBudgetIsNotExpiredWithinCurrentMonth(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-06-15 12:00:00'));
+
+        $budget = $this->libraryBudget('monthly');
+
+        $stats = new BudgetStats(-10.0, $budget);
+
+        $this->assertFalse($stats->isExpired());
     }
 }

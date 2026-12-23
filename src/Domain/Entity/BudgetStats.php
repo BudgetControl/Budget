@@ -113,9 +113,9 @@ final class BudgetStats
     {   
         /** @var \Budgetcontrol\Library\ValueObject\BudgetConfiguration $configuration */
         $configuration = $this->budget->configuration;
-        switch($configuration->getTypes()) {
+        switch($configuration->getPeriod()) {
             case Period::oneShot->value:
-                $date_end = $configuration->getPeriodEnd()->format('Y-m-d H:i:s');
+                $date_end = $configuration->getPeriodEnd();
                 break;
             case Period::daily->value:
                 $date_end = Carbon::now()->endOfDay();
@@ -130,15 +130,16 @@ final class BudgetStats
                 $date_end = Carbon::now()->lastOfYear()->endOfDay();
                 break;
             case Period::recursively->value:
-                $date_end = $configuration->getPeriodEnd()->format('Y-m-d H:i:s');
+                $date_end = $configuration->getPeriodEnd();
                 break;
             default:
-                $date_end = Carbon::now()->lastOfMonth();
+                $date_end = Carbon::now()->lastOfMonth()->endOfDay();
         }
 
-        if($date_end->toAtomString() < Carbon::now()->toAtomString()) {
-            return true;
+        if ($date_end === null) {
+            return false;
         }
-        return false;
+
+        return $date_end < Carbon::now();
     }
 }

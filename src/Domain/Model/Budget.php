@@ -10,7 +10,7 @@ class Budget extends Model
 {
     use SoftDeletes, Crypt;
     
-    const ONE_SHOT = 'one_shot';
+    const ONE_SHOT = 'one-shot';
     const RECURSIVELY = 'recursively';
     const DAILY = 'daily';
     const WEEKLY = 'weekly';

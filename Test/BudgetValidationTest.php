@@ -119,4 +119,28 @@ final class BudgetValidationTest extends TestCase
         $this->expectExceptionMessage('Validation failed.');
         $this->validatePayload($payload);
     }
+
+    public function testOneShotMissingPeriodDatesFailsValidation(): void
+    {
+        $payload = $this->validPayload();
+        $payload['configuration']['period'] = 'one-shot';
+
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Validation failed.');
+        $this->validatePayload($payload);
+    }
+
+    public function testOneShotWithPeriodDatesPassesValidation(): void
+    {
+        $payload = $this->validPayload();
+        $payload['configuration'] = [
+            'period' => 'one-shot',
+            'period_start' => '2026-01-01T00:00:00+00:00',
+            'period_end' => '2026-12-31T23:59:59+00:00',
+        ];
+
+        $this->validatePayload($payload);
+
+        $this->assertTrue(true); // reached here only without an exception
+    }
 }

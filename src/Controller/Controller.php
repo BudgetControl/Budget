@@ -5,7 +5,6 @@ use PDO;
 use PDOException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
-use Budgetcontrol\Budget\Domain\Model\Budget;
 use Budgetcontrol\Library\Definition\Period;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -54,8 +53,8 @@ class Controller {
             'types' => 'array',
         ]);
         
-        //if period is one_shot check period_date
-        if ($configuration['period'] === Budget::ONE_SHOT) {
+        // One-shot budgets require an explicit start and end date.
+        if ($configuration['period'] === Period::oneShot->value) {
             $validator->addRules(['period_start' => 'required|date']);
             $validator->addRules(['period_end' => 'required|date']);
         }
