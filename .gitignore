@@ -3,6 +3,7 @@
 /bootstrap/cache
 .env
 .phpunit.result.cache
+/.phpunit.cache
 auth.json
 /.fleet
 /.idea

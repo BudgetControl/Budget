@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.5/phpunit.xsd"
+    bootstrap="Test/bootstrap.php" colors="true" cacheDirectory=".phpunit.cache"
+         displayDetailsOnTestsThatTriggerErrors="true"
+         displayDetailsOnTestsThatTriggerWarnings="true"
+         >
+
+    <php>
+        <ini name="display_errors" value="1" />
+        <ini name="error_reporting" value="-1" />
+
+        <!-- The shared Library base model requires APP_KEY on construction -->
+        <env name="APP_KEY" value="testing" />
+    </php>
+
+    <testsuites>
+        <testsuite name="Budget">
+            <directory>Test</directory>
+        </testsuite>
+    </testsuites>
+
+</phpunit>

@@ -1,4 +1,4 @@
-name: PHP Composer
+name: PHP tests
 
 on:
   pull_request:
@@ -25,7 +25,7 @@ jobs:
 
     - name: Cache Composer packages
       id: composer-cache
-      uses: actions/cache@v3
+      uses: actions/cache@v4
       with:
         path: vendor
         key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
@@ -34,7 +34,6 @@ jobs:
 
     - name: Install dependencies
       run: composer install --prefer-dist --no-progress
-      
-    - name: Run test
-      run: vendor/bin/phpunit
-  
+
+    - name: Run test suite
+      run: vendor/bin/phpunit --testdox
